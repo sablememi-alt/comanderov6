@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// Reglas de seguridad de Comandero MR — licencias
+// ⚠️ Cambia el correo por el de TU cuenta de administrador (la que creas en Authentication).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function sesion() { return request.auth != null; }
+    function esAdmin() {
+      return sesion() && request.auth.token.email in ['TU_CORREO@gmail.com'];
+    }
+
+    // Licencias: las tabletas solo pueden LEER (necesitan conocer el código exacto).
+    // Solo el administrador crea, renueva, suspende o borra.
+    match /licencias/{codigo} {
+      allow get: if sesion();
+      allow list: if esAdmin();
+      allow write: if esAdmin();
+
+      // Tabletas registradas en la licencia
+      match /dispositivos/{id} {
+        allow read: if sesion();
+        // Una tableta puede registrarse y actualizar sus datos, pero NUNCA desbloquearse sola
+        allow create: if sesion()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.bloqueado == false;
+        allow update: if esAdmin() || (sesion()
+          && request.resource.data.get('bloqueado', false) == resource.data.get('bloqueado', false));
+        allow delete: if esAdmin();
+      }
+    }
+
+    // El panel de administración lee todas las tabletas de todas las licencias a la vez
+    match /{ruta=**}/dispositivos/{id} {
+      allow read: if esAdmin();
+    }
+
+    // Prueba gratuita: una por tableta, la fecha la pone el servidor (no se puede falsificar)
+    match /pruebas/{id} {
+      allow get: if sesion();
+      allow list: if esAdmin();
+      allow create: if sesion()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.inicio == request.time;
+      allow update, delete: if esAdmin();
+    }
+
+    // Hora del servidor: cada tableta solo escribe su propio documento
+    match /horas/{uid} {
+      allow read, write: if sesion() && request.auth.uid == uid;
+    }
+
+    // Configuración general (días de prueba, texto de contacto)
+    match /config/{doc} {
+      allow read: if sesion();
+      allow write: if esAdmin();
+    }
+  }
+}

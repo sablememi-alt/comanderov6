@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comandero MR · Panel de licencias</title>
+<style>
+  :root{
+    --bg:#0b0d12; --s1:#12151c; --s2:#181c25; --s3:#1f2430; --s4:#262c3a; --line:#2e3546;
+    --tx:#f2f4f8; --tx2:#9aa3b5; --ac:#f59e0b; --ac2:#fbbf24; --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444; --info:#3b82f6;
+    --r:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;background:radial-gradient(1200px 600px at 0% -10%,rgba(245,158,11,.14),transparent 60%),var(--bg)}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:24px}
+  .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--ac2),var(--ac));display:grid;place-items:center;font-weight:800;color:#111;box-shadow:0 8px 24px rgba(245,158,11,.35)}
+  h1{font-size:22px;margin:0;letter-spacing:-.3px} .sub{color:var(--tx2);font-size:13px}
+  .grow{flex:1}
+  .btn{border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,var(--ac2),var(--ac));color:#111;font-weight:650;padding:10px 16px;border-radius:12px;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.28);transition:transform .08s,filter .15s;white-space:nowrap}
+  .btn:hover{filter:brightness(1.06)} .btn:active{transform:scale(.97)}
+  .btn.sec{background:var(--s3);color:var(--tx);border-color:var(--line);box-shadow:none}
+  .btn.bad{background:linear-gradient(180deg,#f87171,var(--bad));color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.25)}
+  .btn.ok{background:linear-gradient(180deg,#4ade80,var(--ok));color:#06240f;box-shadow:0 6px 18px rgba(34,197,94,.25)}
+  .btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+  .card{background:linear-gradient(180deg,var(--s3),var(--s2));border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+  .stat .n{font-size:30px;font-weight:750;letter-spacing:-.5px} .stat .l{color:var(--tx2);font-size:13px}
+  .tabs{display:flex;gap:8px;margin:6px 0 16px;flex-wrap:wrap}
+  .tab{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--s3);cursor:pointer;font-weight:600}
+  .tab.on{background:linear-gradient(180deg,var(--ac2),var(--ac));color:#111;border-color:transparent}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+  input,select,textarea{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--ac)}
+  .search{max-width:340px}
+  table{width:100%;border-collapse:separate;border-spacing:0}
+  th{text-align:left;color:var(--tx2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid #232836;vertical-align:middle}
+  tr:hover td{background:rgba(255,255,255,.02)}
+  .code{font-family:ui-monospace,Consolas,monospace;font-size:13px;background:var(--s4);padding:4px 8px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:650;white-space:nowrap}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .b-ok{color:var(--ok);background:rgba(34,197,94,.13)} .b-warn{color:var(--warn);background:rgba(245,158,11,.13)}
+  .b-bad{color:var(--bad);background:rgba(239,68,68,.13)} .b-info{color:var(--info);background:rgba(59,130,246,.13)} .b-mute{color:var(--tx2);background:rgba(154,163,181,.12)}
+  .acts{display:flex;gap:6px;flex-wrap:wrap}
+  .muted{color:var(--tx2)} .small{font-size:12px}
+  .center{min-height:100vh;display:grid;place-items:center;padding:24px}
+  .login{width:100%;max-width:420px}
+  .field{margin-bottom:12px} .field label{display:block;font-size:13px;color:var(--tx2);margin-bottom:6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+  .modal-bg.show{display:flex}
+  .modal{width:100%;max-width:560px;max-height:90vh;overflow:auto}
+  .modal h2{margin:0 0 14px;font-size:20px}
+  .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--s4);border:1px solid var(--line);padding:12px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .empty{padding:40px;text-align:center;color:var(--tx2)}
+  .err{color:var(--bad);font-size:13px;min-height:18px}
+  pre{white-space:pre-wrap;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px;color:var(--tx2)}
+  @media (max-width:760px){ .hide-sm{display:none} .row2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<!-- ============ PRIMERA VEZ: pegar configuración web de Firebase ============ -->
+<div id="vSetup" class="center" style="display:none">
+  <div class="card login">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="logo">MR</div><div><h1>Configurar panel</h1><div class="sub">Solo se hace una vez en esta computadora</div></div></div>
+    <p class="muted small">En la consola de Firebase: ⚙️ Configuración del proyecto → General → «Tus apps» → agrega una app <b>Web</b> (&lt;/&gt;) y copia el objeto <code>firebaseConfig</code>. Pégalo aquí:</p>
+    <textarea id="cfgTxt" rows="9" placeholder='{ apiKey: "...", authDomain: "...", projectId: "...", appId: "..." }'></textarea>
+    <div class="err" id="cfgErr"></div>
+    <button class="btn" style="width:100%" onclick="guardarCfg()">Guardar y continuar</button>
+  </div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<div id="vLogin" class="center" style="display:none">
+  <div class="card login">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:18px"><div class="logo">MR</div><div><h1>Panel de licencias</h1><div class="sub">Comandero MR · acceso de administrador</div></div></div>
+    <div class="field"><label>Correo</label><input id="lgMail" type="email" autocomplete="username"></div>
+    <div class="field"><label>Contraseña</label><input id="lgPass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()"></div>
+    <div class="err" id="lgErr"></div>
+    <button class="btn" style="width:100%" onclick="entrar()">Entrar</button>
+    <p class="small muted" style="text-align:center;margin-top:14px"><a href="#" style="color:var(--tx2)" onclick="borrarCfg();return false">Cambiar proyecto de Firebase</a></p>
+  </div>
+</div>
+
+<!-- ============ PANEL ============ -->
+<div id="vPanel" class="wrap" style="display:none">
+  <header>
+    <div class="logo">MR</div>
+    <div><h1>Licencias</h1><div class="sub" id="who"></div></div>
+    <div class="grow"></div>
+    <button class="btn" onclick="abrirNueva()">+ Nueva licencia</button>
+    <button class="btn sec" onclick="salir()">Salir</button>
+  </header>
+
+  <div class="stats">
+    <div class="card stat"><div class="n" id="stActivas">0</div><div class="l">Activas</div></div>
+    <div class="card stat"><div class="n" id="stPorVencer" style="color:var(--warn)">0</div><div class="l">Vencen en 7 días</div></div>
+    <div class="card stat"><div class="n" id="stVencidas" style="color:var(--bad)">0</div><div class="l">Vencidas</div></div>
+    <div class="card stat"><div class="n" id="stSusp">0</div><div class="l">Suspendidas</div></div>
+    <div class="card stat"><div class="n" id="stTab" style="color:var(--info)">0</div><div class="l">Tabletas registradas</div></div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab on" data-t="lic" onclick="tab('lic')">Licencias</div>
+    <div class="tab" data-t="pru" onclick="tab('pru')">Pruebas gratuitas</div>
+    <div class="tab" data-t="cfg" onclick="tab('cfg')">Configuración</div>
+  </div>
+
+  <div id="tLic" class="card">
+    <div class="toolbar">
+      <input class="search" id="q" placeholder="Buscar cliente, código o teléfono…" oninput="pintar()">
+      <select id="fEstado" style="max-width:200px" onchange="pintar()">
+        <option value="">Todos los estados</option><option value="ok">Activas</option><option value="warn">Por vencer / gracia</option>
+        <option value="bad">Vencidas</option><option value="susp">Suspendidas</option>
+      </select>
+    </div>
+    <div style="overflow:auto">
+      <table>
+        <thead><tr><th>Cliente</th><th>Código</th><th class="hide-sm">Plan</th><th>Vence</th><th class="hide-sm">Tabletas</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody id="tbLic"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tPru" class="card" style="display:none">
+    <table><thead><tr><th>ID tableta</th><th>Modelo</th><th>Inicio</th><th>Estado</th><th></th></tr></thead><tbody id="tbPru"></tbody></table>
+  </div>
+
+  <div id="tCfg" class="card" style="display:none;max-width:560px">
+    <div class="field"><label>Días de prueba gratuita</label><input id="cfDias" type="number" min="0" max="90"></div>
+    <div class="field"><label>Texto de contacto (aparece en la pantalla de licencia de la tableta)</label><textarea id="cfContacto" rows="3" placeholder="Para renovar llama o escribe al 669 123 4567"></textarea></div>
+    <button class="btn" onclick="guardarConfig()">Guardar</button>
+  </div>
+</div>
+
+<!-- ============ MODAL LICENCIA ============ -->
+<div class="modal-bg" id="mLic">
+  <div class="card modal">
+    <h2 id="mLicT">Nueva licencia</h2>
+    <div class="field"><label>Código</label><input id="fCodigo" readonly class="code" style="font-size:15px"></div>
+    <div class="row2">
+      <div class="field"><label>Cliente / restaurante</label><input id="fCliente"></div>
+      <div class="field"><label>Teléfono</label><input id="fTel"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Plan</label>
+        <select id="fPlan" onchange="sugerirVence()"><option value="MENSUAL">Mensual</option><option value="ANUAL">Anual</option><option value="PERMANENTE">Permanente</option></select></div>
+      <div class="field"><label>Vence</label><input id="fVence" type="date"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Máximo de tabletas</label><input id="fMax" type="number" min="1" value="1"></div>
+      <div class="field"><label>Días de gracia al vencer</label><input id="fGracia" type="number" min="0" value="3"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Días permitidos sin internet</label><input id="fSinCx" type="number" min="1" value="7"></div>
+      <div class="field"><label>Estado</label><select id="fActiva"><option value="1">Activa</option><option value="0">Suspendida</option></select></div>
+    </div>
+    <div class="field"><label>Mensaje para el cliente (se muestra si está suspendida)</label><input id="fMsg" placeholder="Ej. Pago pendiente, comunícate al…"></div>
+    <div class="field"><label>Notas internas</label><textarea id="fNotas" rows="2"></textarea></div>
+    <div class="foot">
+      <button class="btn bad" id="btnBorrar" onclick="borrarLic()" style="margin-right:auto;display:none">Borrar</button>
+      <button class="btn sec" onclick="cerrar('mLic')">Cancelar</button>
+      <button class="btn" onclick="guardarLic()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL TABLETAS ============ -->
+<div class="modal-bg" id="mTab">
+  <div class="card modal" style="max-width:760px">
+    <h2 id="mTabT">Tabletas</h2>
+    <div style="overflow:auto"><table><thead><tr><th>Modelo</th><th>ID</th><th>Última conexión</th><th>Estado</th><th></th></tr></thead><tbody id="tbTab"></tbody></table></div>
+    <p class="small muted">«Desvincular» libera el lugar: la tableta pedirá el código otra vez. «Bloquear» la deja sin servicio sin liberar el lugar.</p>
+    <div class="foot"><button class="btn sec" onclick="cerrar('mTab')">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, collectionGroup, doc, onSnapshot, setDoc, updateDoc, deleteDoc, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const DIA = 86400000;
+const $ = (id) => document.getElementById(id);
+let auth, db, licencias = [], dispositivos = [], pruebas = [], editando = null, tabLic = null, diasPrueba = 15, subs = [];
+
+function toast(t){ const e=$("toast"); e.textContent=t; e.classList.add("show"); clearTimeout(e._t); e._t=setTimeout(()=>e.classList.remove("show"),2600); }
+function vista(v){ for (const id of ["vSetup","vLogin","vPanel"]) $(id).style.display = id===v ? "" : "none"; }
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fecha = (ms) => ms ? new Date(ms).toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}) : "—";
+const fechaHora = (ms) => ms ? new Date(ms).toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}) : "—";
+const ms = (ts) => ts && ts.toMillis ? ts.toMillis() : 0;
+
+// ---------------------------------------------------------------- configuración de Firebase
+function leerCfg(){ try { return JSON.parse(localStorage.getItem("cmr_fb") || "null"); } catch { return null; } }
+window.guardarCfg = () => {
+  const t = $("cfgTxt").value;
+  // Acepta el objeto tal como lo da la consola (sin comillas en las llaves)
+  const m = t.match(/\{[\s\S]*\}/);
+  try {
+    const js = (m ? m[0] : t).replace(/([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:/g, '$1"$2":').replace(/'/g,'"').replace(/,\s*}/g,"}");
+    const cfg = JSON.parse(js);
+    if (!cfg.apiKey || !cfg.projectId) throw 0;
+    localStorage.setItem("cmr_fb", JSON.stringify(cfg));
+    arrancar();
+  } catch { $("cfgErr").textContent = "No reconocí la configuración. Copia el objeto firebaseConfig completo."; }
+};
+window.borrarCfg = () => { if (confirm("¿Olvidar el proyecto de Firebase en esta computadora?")) { localStorage.removeItem("cmr_fb"); location.reload(); } };
+
+function arrancar(){
+  const cfg = leerCfg();
+  if (!cfg) { vista("vSetup"); return; }
+  const app = initializeApp(cfg);
+  auth = getAuth(app); db = getFirestore(app);
+  onAuthStateChanged(auth, (u) => {
+    subs.forEach(f => f()); subs = [];
+    if (!u || u.isAnonymous) { vista("vLogin"); return; }
+    $("who").textContent = `${u.email} · proyecto ${cfg.projectId}`;
+    vista("vPanel"); escuchar();
+  });
+}
+
+window.entrar = async () => {
+  $("lgErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("lgMail").value.trim(), $("lgPass").value); }
+  catch (e) { $("lgErr").textContent = "Correo o contraseña incorrectos (" + (e.code || e.message) + ")"; }
+};
+window.salir = () => signOut(auth);
+
+// ---------------------------------------------------------------- tiempo real
+function escuchar(){
+  const err = (e) => toast("Firebase: " + (e.code === "permission-denied" ? "permiso denegado (revisa tu correo en firestore.rules)" : e.message));
+  subs.push(onSnapshot(collection(db, "licencias"), s => { licencias = s.docs.map(d => ({ id: d.id, ...d.data() })); pintar(); }, err));
+  subs.push(onSnapshot(collectionGroup(db, "dispositivos"), s => {
+    dispositivos = s.docs.map(d => ({ id: d.id, lic: d.ref.parent.parent.id, ...d.data() })); pintar(); if (tabLic && $("mTab").classList.contains("show")) pintarTabletas(tabLic);
+  }, err));
+  subs.push(onSnapshot(collection(db, "pruebas"), s => { pruebas = s.docs.map(d => ({ id: d.id, ...d.data() })); pintarPruebas(); }, err));
+  subs.push(onSnapshot(doc(db, "config", "general"), s => {
+    const c = s.data() || {}; diasPrueba = c.diasPrueba ?? 15;
+    $("cfDias").value = diasPrueba; $("cfContacto").value = c.contacto ?? ""; pintarPruebas();
+  }, err));
+}
+
+function estado(l){
+  if (l.activa === false) return { k: "susp", t: "Suspendida", c: "b-mute" };
+  if ((l.plan||"").toUpperCase() === "PERMANENTE") return { k: "ok", t: "Permanente", c: "b-ok" };
+  const v = ms(l.vence), ahora = Date.now();
+  if (v > ahora) { const d = Math.ceil((v-ahora)/DIA); return d <= 7 ? { k:"warn", t:`Vence en ${d} d`, c:"b-warn", d } : { k:"ok", t:"Activa", c:"b-ok", d }; }
+  const g = v + (l.diasGracia ?? 3) * DIA;
+  if (g > ahora) return { k: "warn", t: "En gracia", c: "b-warn" };
+  return { k: "bad", t: "Vencida", c: "b-bad" };
+}
+
+window.pintar = () => {
+  const q = $("q").value.trim().toLowerCase(), f = $("fEstado").value;
+  let act=0, pv=0, ven=0, sus=0;
+  const filas = licencias.map(l => ({ l, e: estado(l), n: dispositivos.filter(d => d.lic === l.id).length }))
+    .sort((a,b) => (ms(a.l.vence)||9e15) - (ms(b.l.vence)||9e15));
+  for (const { e } of filas) { if (e.k==="ok") act++; else if (e.k==="warn") pv++; else if (e.k==="bad") ven++; else sus++; }
+  $("stActivas").textContent = act; $("stPorVencer").textContent = pv; $("stVencidas").textContent = ven; $("stSusp").textContent = sus;
+  $("stTab").textContent = dispositivos.length;
+  const vis = filas.filter(({ l, e }) => (!f || e.k === f) &&
+    (!q || [l.id, l.cliente, l.telefono].some(x => String(x||"").toLowerCase().includes(q))));
+  $("tbLic").innerHTML = vis.length ? vis.map(({ l, e, n }) => `
+    <tr>
+      <td><b>${esc(l.cliente)||"—"}</b><div class="small muted">${esc(l.telefono||"")}</div></td>
+      <td><span class="code" title="Copiar" onclick="copiar('${l.id}')">${l.id}</span></td>
+      <td class="hide-sm"><span class="badge b-info">${esc((l.plan||"").toLowerCase())}</span></td>
+      <td>${(l.plan||"").toUpperCase()==="PERMANENTE" ? "—" : fecha(ms(l.vence))}</td>
+      <td class="hide-sm"><a href="#" style="color:var(--tx)" onclick="verTabletas('${l.id}');return false">${n} / ${l.maxDispositivos ?? 1}</a></td>
+      <td><span class="badge ${e.c}">${e.t}</span></td>
+      <td><div class="acts">
+        <button class="btn ok sm" onclick="renovar('${l.id}',1)">+1 mes</button>
+        <button class="btn ok sm" onclick="renovar('${l.id}',12)">+1 año</button>
+        <button class="btn sec sm" onclick="alternar('${l.id}')">${l.activa===false ? "Reactivar" : "Suspender"}</button>
+        <button class="btn sec sm" onclick="verTabletas('${l.id}')">Tabletas</button>
+        <button class="btn sec sm" onclick="editar('${l.id}')">Editar</button>
+      </div></td>
+    </tr>`).join("") : `<tr><td colspan="7" class="empty">${licencias.length ? "Sin resultados" : "Aún no hay licencias. Crea la primera con «+ Nueva licencia»."}</td></tr>`;
+};
+
+function pintarPruebas(){
+  const ahora = Date.now();
+  $("tbPru").innerHTML = pruebas.length ? pruebas.sort((a,b)=>ms(b.inicio)-ms(a.inicio)).map(p => {
+    const fin = ms(p.inicio) + diasPrueba*DIA, d = Math.ceil((fin-ahora)/DIA);
+    return `<tr><td><span class="code">${esc(p.id)}</span></td><td>${esc(p.modelo||"")}</td><td>${fechaHora(ms(p.inicio))}</td>
+      <td>${d>0 ? `<span class="badge b-ok">${d} días restantes</span>` : `<span class="badge b-mute">Terminada</span>`}</td>
+      <td><button class="btn sec sm" onclick="reiniciarPrueba('${esc(p.id)}')">Reiniciar prueba</button></td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">Ninguna tableta ha usado la prueba gratuita.</td></tr>`;
+}
+
+// ---------------------------------------------------------------- acciones
+window.tab = (t) => {
+  document.querySelectorAll(".tab").forEach(e => e.classList.toggle("on", e.dataset.t === t));
+  $("tLic").style.display = t==="lic" ? "" : "none"; $("tPru").style.display = t==="pru" ? "" : "none"; $("tCfg").style.display = t==="cfg" ? "" : "none";
+};
+window.copiar = (c) => { navigator.clipboard?.writeText(c); toast("Código copiado: " + c); };
+function nuevoCodigo(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = new Uint32Array(12); crypto.getRandomValues(r);
+  const s = Array.from(r, x => abc[x % abc.length]).join("");
+  return `CMR-${s.slice(0,4)}-${s.slice(4,8)}-${s.slice(8,12)}`;
+}
+function sumarMeses(base, m){ const d = new Date(base); const dia = d.getDate(); d.setMonth(d.getMonth()+m); if (d.getDate() < dia) d.setDate(0); return d; }
+const aInput = (d) => new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+window.sugerirVence = () => { if (!editando) $("fVence").value = aInput(sumarMeses(Date.now(), $("fPlan").value==="ANUAL" ? 12 : 1)); };
+
+window.abrirNueva = () => {
+  editando = null; $("mLicT").textContent = "Nueva licencia"; $("btnBorrar").style.display = "none";
+  $("fCodigo").value = nuevoCodigo(); for (const id of ["fCliente","fTel","fMsg","fNotas"]) $(id).value = "";
+  $("fPlan").value = "MENSUAL"; $("fMax").value = 1; $("fGracia").value = 3; $("fSinCx").value = 7; $("fActiva").value = "1";
+  sugerirVence(); $("mLic").classList.add("show"); $("fCliente").focus();
+};
+window.editar = (id) => {
+  const l = licencias.find(x => x.id === id); if (!l) return;
+  editando = id; $("mLicT").textContent = "Editar licencia"; $("btnBorrar").style.display = "";
+  $("fCodigo").value = id; $("fCliente").value = l.cliente||""; $("fTel").value = l.telefono||""; $("fPlan").value = l.plan||"MENSUAL";
+  $("fVence").value = ms(l.vence) ? aInput(new Date(ms(l.vence))) : ""; $("fMax").value = l.maxDispositivos ?? 1;
+  $("fGracia").value = l.diasGracia ?? 3; $("fSinCx").value = l.diasSinConexion ?? 7; $("fActiva").value = l.activa===false ? "0" : "1";
+  $("fMsg").value = l.mensaje||""; $("fNotas").value = l.notas||""; $("mLic").classList.add("show");
+};
+window.cerrar = (id) => $(id).classList.remove("show");
+
+window.guardarLic = async () => {
+  const cliente = $("fCliente").value.trim();
+  if (!cliente) { toast("Escribe el nombre del cliente"); return; }
+  const v = $("fVence").value; const vence = v ? Timestamp.fromDate(new Date(v + "T23:59:59")) : null;
+  if ($("fPlan").value !== "PERMANENTE" && !vence) { toast("Indica la fecha de vencimiento"); return; }
+  const datos = { cliente, telefono: $("fTel").value.trim(), plan: $("fPlan").value, vence,
+    maxDispositivos: Math.max(1, +$("fMax").value || 1), diasGracia: Math.max(0, +$("fGracia").value || 0),
+    diasSinConexion: Math.max(1, +$("fSinCx").value || 7), activa: $("fActiva").value === "1",
+    mensaje: $("fMsg").value.trim(), notas: $("fNotas").value.trim(), actualizada: Timestamp.now() };
+  try {
+    if (!editando) datos.creada = Timestamp.now();
+    await setDoc(doc(db, "licencias", $("fCodigo").value), datos, { merge: true });
+    cerrar("mLic"); toast(editando ? "Licencia actualizada" : "Licencia creada: " + $("fCodigo").value);
+    if (!editando) copiar($("fCodigo").value);
+  } catch (e) { toast("No se pudo guardar: " + (e.code || e.message)); }
+};
+window.borrarLic = async () => {
+  if (!editando || !confirm(`¿Borrar la licencia ${editando}? Las tabletas quedarán sin licencia de inmediato.`)) return;
+  try {
+    for (const d of dispositivos.filter(x => x.lic === editando)) await deleteDoc(doc(db, "licencias", editando, "dispositivos", d.id));
+    await deleteDoc(doc(db, "licencias", editando)); cerrar("mLic"); toast("Licencia borrada");
+  } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.renovar = async (id, meses) => {
+  const l = licencias.find(x => x.id === id); if (!l) return;
+  const base = Math.max(ms(l.vence), Date.now());
+  const nueva = sumarMeses(base, meses); nueva.setHours(23,59,59,0);
+  const plan = (l.plan||"").toUpperCase()==="PERMANENTE" ? l.plan : (meses >= 12 ? "ANUAL" : (l.plan || "MENSUAL"));
+  if (!confirm(`Renovar ${l.cliente} hasta el ${fecha(nueva.getTime())}?`)) return;
+  try { await updateDoc(doc(db, "licencias", id), { vence: Timestamp.fromDate(nueva), plan, activa: true, actualizada: Timestamp.now() }); toast("Renovada hasta " + fecha(nueva.getTime())); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.alternar = async (id) => {
+  const l = licencias.find(x => x.id === id); if (!l) return;
+  const susp = l.activa !== false;
+  let msg = l.mensaje || "";
+  if (susp) { const m = prompt("Mensaje para el cliente (opcional):", msg || "Pago pendiente. Comunícate con tu proveedor."); if (m === null) return; msg = m; }
+  try { await updateDoc(doc(db, "licencias", id), { activa: !susp, mensaje: msg, actualizada: Timestamp.now() }); toast(susp ? "Licencia suspendida: las tabletas se bloquean en segundos" : "Licencia reactivada"); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.verTabletas = (id) => { tabLic = id; pintarTabletas(id); $("mTab").classList.add("show"); };
+function pintarTabletas(id){
+  const l = licencias.find(x => x.id === id); const ds = dispositivos.filter(d => d.lic === id);
+  $("mTabT").textContent = `Tabletas · ${l?.cliente || id} (${ds.length}/${l?.maxDispositivos ?? 1})`;
+  $("tbTab").innerHTML = ds.length ? ds.map(d => `<tr>
+      <td>${esc(d.modelo||"—")}<div class="small muted">v${esc(d.version||"")}</div></td>
+      <td><span class="code">${esc(d.id).slice(0,16)}</span></td>
+      <td>${fechaHora(ms(d.ultimaConexion))}</td>
+      <td>${d.bloqueado ? '<span class="badge b-bad">Bloqueada</span>' : '<span class="badge b-ok">Activa</span>'}</td>
+      <td><div class="acts">
+        <button class="btn sec sm" onclick="bloquear('${id}','${esc(d.id)}',${!d.bloqueado})">${d.bloqueado ? "Desbloquear" : "Bloquear"}</button>
+        <button class="btn bad sm" onclick="desvincular('${id}','${esc(d.id)}')">Desvincular</button>
+      </div></td></tr>`).join("") : `<tr><td colspan="5" class="empty">Ninguna tableta ha activado esta licencia.</td></tr>`;
+}
+window.bloquear = async (lic, id, b) => {
+  try { await updateDoc(doc(db, "licencias", lic, "dispositivos", id), { bloqueado: b }); toast(b ? "Tableta bloqueada" : "Tableta desbloqueada"); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.desvincular = async (lic, id) => {
+  if (!confirm("¿Desvincular esta tableta? Tendrá que activar la licencia otra vez.")) return;
+  try { await deleteDoc(doc(db, "licencias", lic, "dispositivos", id)); toast("Tableta desvinculada"); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.reiniciarPrueba = async (id) => {
+  if (!confirm("¿Permitir que esta tableta use otra vez la prueba gratuita?")) return;
+  try { await deleteDoc(doc(db, "pruebas", id)); toast("Prueba reiniciada"); } catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+window.guardarConfig = async () => {
+  try { await setDoc(doc(db, "config", "general"), { diasPrueba: Math.max(0, +$("cfDias").value || 0), contacto: $("cfContacto").value.trim() }, { merge: true }); toast("Configuración guardada"); }
+  catch (e) { toast("Error: " + (e.code || e.message)); }
+};
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { cerrar("mLic"); cerrar("mTab"); } });
+setInterval(() => { if (licencias.length) pintar(); }, 60000);
+
+arrancar();
+</script>
+</body>
+</html>
